@@ -8,7 +8,9 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.text.NumberFormat;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -155,6 +157,9 @@ public final class Tema {
         return label;
     }
 
+    /** Cache ikon foto yang sudah diskalakan, kunci path+ukuran. */
+    private static final Map<String, ImageIcon> CACHE_FOTO = new HashMap<>();
+
     /**
      * Memuat foto produk dan menskalakannya ke ukuran yang diminta.
      *
@@ -169,6 +174,26 @@ public final class Tema {
      * @return ikon foto atau placeholder
      */
     public static ImageIcon fotoProduk(String pathFoto, String namaProduk, int lebar, int tinggi) {
+        String kunci = pathFoto + "|" + lebar + "x" + tinggi;
+        ImageIcon tersimpan = CACHE_FOTO.get(kunci);
+        if (tersimpan != null) {
+            return tersimpan;
+        }
+        ImageIcon hasil = muatFotoProduk(pathFoto, namaProduk, lebar, tinggi);
+        CACHE_FOTO.put(kunci, hasil);
+        return hasil;
+    }
+
+    /**
+     * Memuat foto produk dari berkas (tanpa cache).
+     *
+     * @param pathFoto   path foto dari data barang
+     * @param namaProduk nama produk untuk inisial placeholder
+     * @param lebar      lebar gambar hasil
+     * @param tinggi     tinggi gambar hasil
+     * @return ikon foto atau placeholder
+     */
+    private static ImageIcon muatFotoProduk(String pathFoto, String namaProduk, int lebar, int tinggi) {
         if (pathFoto != null && !pathFoto.trim().isEmpty()) {
             File berkas = cariBerkasFoto(pathFoto.trim());
             if (berkas.isFile()) {

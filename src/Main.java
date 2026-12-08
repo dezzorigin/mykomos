@@ -22,6 +22,10 @@ import ui.LoginFrame;
  */
 public class Main {
 
+    /** Kelas titik masuk; tidak untuk diinstansiasi. */
+    private Main() {
+    }
+
     /**
      * Menjalankan aplikasi Mykomos.
      *

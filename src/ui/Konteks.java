@@ -10,6 +10,7 @@ import model.Customer;
 import model.DataStore;
 import model.Invoice;
 import model.Keranjang;
+import model.KeranjangItem;
 import model.ListBarang;
 import model.Pembayaran;
 import model.Transaksi;
@@ -45,6 +46,9 @@ public class Konteks {
 
     /** Akun yang sedang login, atau {@code null} bila belum login. */
     private Akun akunAktif;
+
+    /** Nomor urut transaksi, penjamin ID unik walau checkout di milidetik sama. */
+    private int nomorUrutTransaksi;
 
     /**
      * Membuat konteks dan memuat katalog dari file data barang.
@@ -106,13 +110,91 @@ public class Konteks {
      * @param keranjang  keranjang belanja
      * @param pembayaran metode pembayaran pilihan pelanggan
      * @return transaksi baru berstatus PENDING
+     * @throws IllegalArgumentException jika customer/keranjang/pembayaran
+     *                                  tidak valid atau keranjang kosong
+     * @throws StokTidakCukupException  jika qty melebihi stok bebas, yaitu
+     *                                  stok dikurangi qty yang sudah
+     *                                  direservasi transaksi PENDING lain
      */
-    public Transaksi checkout(Customer customer, Keranjang keranjang, Pembayaran pembayaran) {
-        Transaksi baru = Transaksi.dariKeranjang(customer, keranjang, pembayaran);
+    public Transaksi checkout(Customer customer, Keranjang keranjang, Pembayaran pembayaran)
+            throws StokTidakCukupException {
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer tidak boleh null.");
+        }
+        if (keranjang == null || keranjang.isEmpty()) {
+            throw new IllegalArgumentException("Keranjang tidak boleh kosong saat checkout.");
+        }
+        if (pembayaran == null) {
+            throw new IllegalArgumentException("Metode pembayaran tidak boleh null.");
+        }
+        // Cegah oversell: stok belum berkurang selama PENDING, jadi qty
+        // transaksi pending lain dihitung sebagai reservasi.
+        for (KeranjangItem item : keranjang.getItems()) {
+            int direservasi = qtyDireservasiPending(item.getBarang().getId());
+            int stokBebas = item.getBarang().getStok() - direservasi;
+            if (item.getQty() > stokBebas) {
+                throw new StokTidakCukupException(
+                        "Stok bebas tidak mencukupi untuk '" + item.getBarang().getNama()
+                                + "'. Diminta: " + item.getQty() + ", stok bebas: "
+                                + Math.max(0, stokBebas) + " (stok " + item.getBarang().getStok()
+                                + ", direservasi pesanan pending " + direservasi + ").");
+            }
+        }
+        String id = Transaksi.buatIdTransaksi() + "-" + (++nomorUrutTransaksi);
+        Transaksi baru = new Transaksi(id, customer, keranjang.getItems(), pembayaran);
         pembayaran.proses(baru.getTotal());
         transaksi.add(baru);
         keranjang.kosongkan();
         return baru;
+    }
+
+    /**
+     * Menghitung qty suatu barang yang direservasi transaksi PENDING.
+     *
+     * @param idBarang id barang
+     * @return total qty pada transaksi yang belum diterima admin
+     */
+    public int qtyDireservasiPending(String idBarang) {
+        int total = 0;
+        for (Transaksi t : transaksi) {
+            if (t.isPending()) {
+                for (KeranjangItem item : t.getItems()) {
+                    if (item.getBarang().getId().equalsIgnoreCase(idBarang)) {
+                        total += item.getQty();
+                    }
+                }
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Mengecek apakah barang dipakai transaksi yang masih PENDING.
+     *
+     * <p>Dipakai panel admin untuk menolak hapus barang dan ubah harga
+     * selama ada pesanan pending, agar invoice yang terbit nanti tetap
+     * konsisten dengan harga saat pelanggan checkout.</p>
+     *
+     * @param idBarang id barang
+     * @return {@code true} jika ada transaksi PENDING berisi barang ini
+     */
+    public boolean adaTransaksiPendingUntuk(String idBarang) {
+        return qtyDireservasiPending(idBarang) > 0;
+    }
+
+    /**
+     * Menyimpan katalog aktif kembali ke file data barang.
+     *
+     * <p>Dipanggil panel admin setelah tambah/edit/hapus barang dan setelah
+     * menerima transaksi, supaya perubahan katalog dan stok bertahan saat
+     * aplikasi dibuka lagi. Transaksi dan invoice sendiri masih tersimpan
+     * di memori selama aplikasi berjalan (batasan yang disengaja untuk
+     * lingkup proyek ini).</p>
+     *
+     * @throws IOException jika file katalog tidak dapat ditulis
+     */
+    public void simpanKatalog() throws IOException {
+        dataStore.simpanBarang(katalog, DataStore.DEFAULT_BARANG_CSV);
     }
 
     /**

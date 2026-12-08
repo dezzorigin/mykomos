@@ -48,7 +48,11 @@ public class CheckoutDialog extends JDialog {
 
     /** Pilihan metode pembayaran. */
     private final JRadioButton radioQris = new JRadioButton("QRIS", true);
+
+    /** Pilihan pembayaran transfer bank. */
     private final JRadioButton radioBank = new JRadioButton("Transfer Bank");
+
+    /** Pilihan pembayaran COD. */
     private final JRadioButton radioCod = new JRadioButton("COD (bayar di tempat)");
 
     /** Area instruksi pembayaran. */
@@ -155,6 +159,10 @@ public class CheckoutDialog extends JDialog {
         tombolBatal.addActionListener(e -> dispose());
         JButton tombolKonfirmasi = Tema.tombolUtama("Buat pesanan");
         tombolKonfirmasi.addActionListener(e -> {
+            // Matikan tombol lebih dulu agar klik ganda tidak membuat
+            // dua pesanan dari keranjang yang sama.
+            tombolKonfirmasi.setEnabled(false);
+            tombolBatal.setEnabled(false);
             saatKonfirmasi.accept(pembayaranTerpilih());
             dispose();
         });

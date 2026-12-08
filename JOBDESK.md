@@ -18,7 +18,7 @@ produk di PRODUK.md.
 - Generate foto 14 produk dari daftar nama di PRODUK.md, satu gaya visual
   yang konsisten, latar bersih, botol parfum untuk 8 varian dan foto
   barang untuk 6 printilan.
-- Simpan di assets/produk/<slug>.png sesuai slug PRODUK.md.
+- Simpan di assets/produk/<slug>.jpeg sesuai slug PRODUK.md.
 - Logo Mykomos + arahan warna/tema aplikasi.
 - Push aset atas nama sendiri.
 

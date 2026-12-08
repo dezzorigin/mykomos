@@ -5,6 +5,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.IOException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -198,6 +199,21 @@ public class AdminFrame extends JFrame {
         return panel;
     }
 
+    /**
+     * Menyimpan katalog ke file data; kegagalan hanya diperingatkan karena
+     * perubahan tetap berlaku selama aplikasi berjalan.
+     */
+    private void simpanKatalogDenganPeringatan() {
+        try {
+            konteks.simpanKatalog();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Perubahan berlaku untuk sesi ini, tetapi gagal disimpan ke file data:\n"
+                            + e.getMessage(),
+                    "Simpan katalog", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     /** Menyegarkan tabel barang dari katalog. */
     private void segarkanBarang() {
         modelBarang.setRowCount(0);
@@ -244,12 +260,20 @@ public class AdminFrame extends JFrame {
         if (b == null) {
             return;
         }
+        if (konteks.adaTransaksiPendingUntuk(b.getId())) {
+            JOptionPane.showMessageDialog(this,
+                    b.getNama() + " masih ada di pesanan PENDING dan tidak dapat dihapus "
+                            + "sebelum pesanan itu diterima admin.",
+                    "Hapus barang", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         int jawab = JOptionPane.showConfirmDialog(this,
                 "Hapus " + b.getNama() + " dari katalog?", "Hapus barang",
                 JOptionPane.YES_NO_OPTION);
         if (jawab == JOptionPane.YES_OPTION) {
             try {
                 konteks.getKatalog().hapus(b.getId());
+                simpanKatalogDenganPeringatan();
                 segarkanBarang();
             } catch (DataTidakDitemukanException e) {
                 JOptionPane.showMessageDialog(this, e.getMessage(),
@@ -314,16 +338,36 @@ public class AdminFrame extends JFrame {
                 String notes = txtNotes.getText().trim();
                 int harga = Integer.parseInt(txtHarga.getText().trim());
                 int stok = Integer.parseInt(txtStok.getText().trim());
-                if (id.isEmpty() || nama.isEmpty() || harga < 0 || stok < 0) {
-                    throw new IllegalArgumentException("ID, nama, harga, dan stok wajib valid.");
+                if (!id.matches("[a-z0-9]+(-[a-z0-9]+)*")) {
+                    throw new IllegalArgumentException(
+                            "ID harus slug huruf kecil/angka/dash, contoh: bonfire-vanilla.");
                 }
-                String foto = edit ? barangLama.getFoto() : "assets/produk/" + id + ".png";
+                if (nama.isEmpty()) {
+                    throw new IllegalArgumentException("Nama barang wajib diisi.");
+                }
+                if (harga <= 0 || harga > 100_000_000) {
+                    throw new IllegalArgumentException("Harga harus antara Rp1 dan Rp100.000.000.");
+                }
+                if (stok < 0 || stok > 100_000) {
+                    throw new IllegalArgumentException("Stok harus antara 0 dan 100.000.");
+                }
+                if ("Parfum".equals(kategori) && notes.isEmpty()) {
+                    throw new IllegalArgumentException("Notes wajib diisi untuk kategori Parfum.");
+                }
+                if (edit && harga != barangLama.getHarga()
+                        && konteks.adaTransaksiPendingUntuk(id)) {
+                    throw new IllegalArgumentException(
+                            "Harga tidak dapat diubah selama ada pesanan PENDING untuk barang ini, "
+                                    + "agar invoice konsisten dengan harga saat checkout.");
+                }
+                String foto = edit ? barangLama.getFoto() : "assets/produk/" + id + ".jpeg";
                 Barang barang = new Barang(id, nama, kategori, notes, harga, stok, foto);
                 if (edit) {
                     konteks.getKatalog().update(id, barang);
                 } else {
                     konteks.getKatalog().tambah(barang);
                 }
+                simpanKatalogDenganPeringatan();
                 segarkanBarang();
                 dialog.dispose();
             } catch (NumberFormatException ex) {
@@ -356,10 +400,11 @@ public class AdminFrame extends JFrame {
         }
         try {
             Invoice invoice = konteks.terimaTransaksi(transaksi);
+            simpanKatalogDenganPeringatan();
             segarkanTransaksi();
             segarkanBarang();
             new InvoiceDialog(this, invoice).setVisible(true);
-        } catch (StokTidakCukupException e) {
+        } catch (StokTidakCukupException | IllegalStateException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Stok tidak cukup", JOptionPane.WARNING_MESSAGE);
         }

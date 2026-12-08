@@ -122,6 +122,15 @@ public class CustomerFrame extends JFrame {
         tombolRiwayat.addActionListener(e -> tampilkanRiwayat());
         JButton tombolLogout = Tema.tombolSekunder("Logout");
         tombolLogout.addActionListener(e -> {
+            if (!keranjang.isEmpty()) {
+                int jawab = JOptionPane.showConfirmDialog(this,
+                        "Keranjang masih berisi " + keranjang.getTotalQty()
+                                + " barang dan akan dikosongkan. Logout tetap?",
+                        "Logout", JOptionPane.YES_NO_OPTION);
+                if (jawab != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
             konteks.logout();
             dispose();
             new LoginFrame(konteks).setVisible(true);
@@ -297,15 +306,21 @@ public class CustomerFrame extends JFrame {
             return;
         }
         CheckoutDialog dialog = new CheckoutDialog(this, keranjang, pembayaran -> {
-            Transaksi transaksi = konteks.checkout(customer, keranjang, pembayaran);
-            segarkanKeranjang();
-            lblStatus.setForeground(Tema.HIJAU);
-            lblStatus.setText("Pesanan " + transaksi.getId() + " dibuat.");
-            JOptionPane.showMessageDialog(this,
-                    "Pesanan " + transaksi.getId() + " berhasil dibuat dengan "
-                            + pembayaran.getNama() + ".\n"
-                            + "Status: PENDING — invoice terbit setelah admin menerima pesanan.",
-                    "Pesanan dibuat", JOptionPane.INFORMATION_MESSAGE);
+            try {
+                Transaksi transaksi = konteks.checkout(customer, keranjang, pembayaran);
+                segarkanKeranjang();
+                lblStatus.setForeground(Tema.HIJAU);
+                lblStatus.setText("Pesanan " + transaksi.getId() + " dibuat.");
+                JOptionPane.showMessageDialog(this,
+                        "Pesanan " + transaksi.getId() + " berhasil dibuat dengan "
+                                + pembayaran.getNama() + ".\n"
+                                + "Status: PENDING — invoice terbit setelah admin menerima pesanan.",
+                        "Pesanan dibuat", JOptionPane.INFORMATION_MESSAGE);
+            } catch (StokTidakCukupException | IllegalArgumentException ex) {
+                // Keranjang tidak dikosongkan agar pelanggan bisa menyesuaikan.
+                JOptionPane.showMessageDialog(this, ex.getMessage(),
+                        "Checkout gagal", JOptionPane.WARNING_MESSAGE);
+            }
         });
         dialog.setVisible(true);
     }

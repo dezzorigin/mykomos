@@ -5,7 +5,6 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.function.BiConsumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -49,9 +48,9 @@ public class KartuBarang extends JPanel {
      * Membuat kartu produk.
      *
      * @param barang       barang yang ditampilkan
-     * @param saatTambah   callback saat tombol tambah ditekan (barang, jumlah)
+     * @param saatTambah   aksi saat tombol tambah ditekan (barang, jumlah)
      */
-    public KartuBarang(Barang barang, BiConsumer<Barang, Integer> saatTambah) {
+    public KartuBarang(Barang barang, AksiKeranjang saatTambah) {
         this.barang = barang;
         setLayout(new BorderLayout(0, 8));
         setBackground(Tema.KARTU);
@@ -98,7 +97,7 @@ public class KartuBarang extends JPanel {
         JButton tombolTambah = Tema.tombolUtama("Tambah");
         tombolTambah.setEnabled(barang.getStok() > 0);
         spinQty.setEnabled(barang.getStok() > 0);
-        tombolTambah.addActionListener(e -> saatTambah.accept(barang, (Integer) spinQty.getValue()));
+        tombolTambah.addActionListener(e -> saatTambah.tambah(barang, (Integer) spinQty.getValue()));
         aksi.add(spinQty, BorderLayout.WEST);
         aksi.add(tombolTambah, BorderLayout.CENTER);
         add(aksi, BorderLayout.SOUTH);

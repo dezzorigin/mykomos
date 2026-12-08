@@ -9,6 +9,10 @@ package model;
  */
 public abstract class Pembayaran {
 
+    /** Konstruktor dasar untuk subclass metode pembayaran. */
+    protected Pembayaran() {
+    }
+
     /**
      * Mengembalikan nama metode pembayaran.
      *

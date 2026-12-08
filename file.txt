@@ -1,0 +1,24 @@
+DAFTAR BARANG MYKOMOS
+=====================
+Total: 14 produk (8 parfum, 6 printilan)
+Sumber: PRODUK.md / data/barang.csv
+
+Format: No. ID | Nama | Kategori | Notes | Harga (Rp) | Stok | Foto
+
+[PARFUM]
+1. inception | Inception | Parfum | Fresh, Citrus, Clean | 189000 | 24 | assets/produk/inception.png
+2. reflection | Reflection | Parfum | Fresh, Aquatic, Woody | 179000 | 24 | assets/produk/reflection.png
+3. sorrento | Sorrento | Parfum | Aromatic, Citrus, Mint | 169000 | 24 | assets/produk/sorrento.png
+4. empire | Empire | Parfum | Fruity, Smoky, Woody | 199000 | 18 | assets/produk/empire.png
+5. glitch | Glitch | Parfum | Fruity, Smoky, Fresh | 159000 | 24 | assets/produk/glitch.png
+6. slow-living | Slow Living | Parfum | Citrus, Floral, Musk | 149000 | 24 | assets/produk/slow-living.png
+7. california-signature | California Signature | Parfum | Citrus, Woody, Aromatic | 189000 | 18 | assets/produk/california-signature.png
+8. bonfire-vanilla | Bonfire Vanilla | Parfum | Warm, Sweet, Smoky | 169000 | 24 | assets/produk/bonfire-vanilla.png
+
+[PRINTILAN]
+9. alkohol-500ml | Alkohol 96% 500ml | Printilan | - | 45000 | 48 | assets/produk/alkohol-500ml.png
+10. alkohol-1l | Alkohol 96% 1L | Printilan | - | 75000 | 24 | assets/produk/alkohol-1l.png
+11. botol-spray-30ml | Botol Spray Kaca 30ml | Printilan | - | 15000 | 48 | assets/produk/botol-spray-30ml.png
+12. botol-spray-50ml | Botol Spray Kaca 50ml | Printilan | - | 18000 | 48 | assets/produk/botol-spray-50ml.png
+13. botol-spray-100ml | Botol Spray 100ml | Printilan | - | 20000 | 48 | assets/produk/botol-spray-100ml.png
+14. pipet-gelas-ukur | Pipet + Gelas Ukur Set | Printilan | - | 25000 | 24 | assets/produk/pipet-gelas-ukur.png

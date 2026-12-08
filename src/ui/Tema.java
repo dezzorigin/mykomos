@@ -413,7 +413,7 @@ public final class Tema {
         BufferedImage hasil = new BufferedImage(lebar, tinggi, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = hasil.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         g.drawImage(asli, 0, 0, lebar, tinggi, null);
         g.dispose();
         return new ImageIcon(hasil);

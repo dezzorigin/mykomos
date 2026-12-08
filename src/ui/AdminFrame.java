@@ -116,8 +116,8 @@ public class AdminFrame extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
         JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         kiri.setBackground(Tema.PLUM);
-        if (Tema.logo(40) != null) {
-            kiri.add(new JLabel(Tema.logo(40)));
+        if (Tema.logo(52) != null) {
+            kiri.add(new JLabel(Tema.logo(52)));
         }
         kiri.add(Tema.label("Mykomos", Tema.FONT_JUDUL, Tema.IVORY));
         kiri.add(Tema.label("Panel admin", Tema.FONT_BODY, Tema.EMAS_TERANG));

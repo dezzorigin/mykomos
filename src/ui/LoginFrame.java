@@ -86,8 +86,8 @@ public class LoginFrame extends JFrame {
         c.insets = new Insets(4, 0, 4, 0);
 
         c.gridy = 0;
-        if (Tema.logo(120) != null) {
-            JLabel lblLogo = new JLabel(Tema.logo(120));
+        if (Tema.logo(176) != null) {
+            JLabel lblLogo = new JLabel(Tema.logo(176));
             c.insets = new Insets(0, 0, 18, 0);
             panel.add(lblLogo, c);
             c.insets = new Insets(4, 0, 4, 0);

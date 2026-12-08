@@ -82,14 +82,15 @@ file.txt               daftar barang untuk pengumpulan
 
 ## Foto produk
 
-Foto dibaca dari `assets/produk/<slug>.png` sesuai slug di `PRODUK.md`:
-`inception.png`, `reflection.png`, `sorrento.png`, `empire.png`,
-`glitch.png`, `slow-living.png`, `california-signature.png`,
-`bonfire-vanilla.png`, `alkohol-500ml.png`, `alkohol-1l.png`,
-`botol-spray-30ml.png`, `botol-spray-50ml.png`, `botol-spray-100ml.png`,
-`pipet-gelas-ukur.png`. Selama foto belum ada, katalog menampilkan
-placeholder inisial produk; foto asli tinggal diletakkan di folder itu
-tanpa mengubah kode.
+Foto dibaca dari `assets/produk/<slug>.jpeg` sesuai slug di `PRODUK.md`:
+`inception.jpeg`, `reflection.jpeg`, `sorrento.jpeg`, `empire.jpeg`,
+`glitch.jpeg`, `slow-living.jpeg`, `california-signature.jpeg`,
+`bonfire-vanilla.jpeg`, `alkohol-500ml.jpeg`, `alkohol-1l.jpeg`,
+`botol-spray-30ml.jpeg`, `botol-spray-50ml.jpeg`, `botol-spray-100ml.jpeg`,
+`pipet-gelas-ukur.jpeg`. Pemuat foto menerima ekstensi `.jpeg`, `.jpg`,
+dan `.png`; bila foto tidak ada, katalog menampilkan placeholder inisial
+produk. Logo merek ada di `assets/logo-mykomos.png` dan tampil di layar
+login, header katalog/admin, dan ikon jendela.
 
 Dokumen arah produk: `PRD.md`, daftar produk: `PRODUK.md`, pembagian
 kerja: `JOBDESK.md`.

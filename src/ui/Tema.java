@@ -20,11 +20,12 @@ import javax.swing.border.Border;
 /**
  * Tema visual Mykomos: ivory hangat, plum gelap, dan aksen emas.
  *
- * <p>Kelas ini menampung token warna, font, format rupiah, serta pemuat foto
- * produk. Foto produk dibaca dari path pada data barang
- * ({@code assets/produk/<slug>.png}); bila file foto belum tersedia, dibuatkan
- * placeholder elegan berisi inisial produk agar katalog tetap rapi dan foto
- * asli tinggal diletakkan di folder tersebut tanpa mengubah kode.</p>
+ * <p>Kelas ini menampung token warna, font, format rupiah, pemuat foto
+ * produk, dan logo. Foto produk dibaca dari path pada data barang
+ * ({@code assets/produk/<slug>.jpeg}); ekstensi {@code .jpeg}, {@code .jpg},
+ * dan {@code .png} semuanya diterima. Bila file foto belum tersedia,
+ * dibuatkan placeholder elegan berisi inisial produk agar katalog tetap
+ * rapi.</p>
  *
  * @author Nabil Aulia Dika
  * @version 1.0
@@ -160,7 +161,8 @@ public final class Tema {
      * <p>Bila file foto tidak ditemukan atau gagal dibaca, dikembalikan
      * placeholder gradasi plum-emas berisi inisial nama produk.</p>
      *
-     * @param pathFoto   path foto dari data barang, mis. {@code assets/produk/inception.png}
+     * @param pathFoto   path foto dari data barang, mis. {@code assets/produk/inception.jpeg}
+     *                   (ekstensi .jpeg/.jpg/.png semuanya dicoba)
      * @param namaProduk nama produk untuk inisial placeholder
      * @param lebar      lebar gambar hasil
      * @param tinggi     tinggi gambar hasil
@@ -168,7 +170,7 @@ public final class Tema {
      */
     public static ImageIcon fotoProduk(String pathFoto, String namaProduk, int lebar, int tinggi) {
         if (pathFoto != null && !pathFoto.trim().isEmpty()) {
-            File berkas = new File(pathFoto.trim());
+            File berkas = cariBerkasFoto(pathFoto.trim());
             if (berkas.isFile()) {
                 try {
                     BufferedImage asli = ImageIO.read(berkas);
@@ -192,6 +194,86 @@ public final class Tema {
             }
         }
         return new ImageIcon(placeholder(namaProduk, lebar, tinggi));
+    }
+
+    /** Ekstensi foto yang diterima pemuat, urut prioritas. */
+    private static final String[] EKSTENSI_FOTO = {".jpeg", ".jpg", ".png"};
+
+    /**
+     * Mencari berkas foto dari path data barang.
+     *
+     * <p>Path persis dicoba lebih dulu; bila tidak ada, ekstensinya diganti
+     * bergantian dengan {@code .jpeg}, {@code .jpg}, dan {@code .png} supaya
+     * data yang menulis {@code .png} tetap menemukan foto {@code .jpeg}
+     * (dan sebaliknya).</p>
+     *
+     * @param pathFoto path foto dari data barang
+     * @return berkas foto yang ditemukan, atau path aslinya bila tidak ada
+     */
+    private static File cariBerkasFoto(String pathFoto) {
+        File persis = new File(pathFoto);
+        if (persis.isFile()) {
+            return persis;
+        }
+        int titik = pathFoto.lastIndexOf('.');
+        String dasar = titik > 0 ? pathFoto.substring(0, titik) : pathFoto;
+        for (String ekstensi : EKSTENSI_FOTO) {
+            File kandidat = new File(dasar + ekstensi);
+            if (kandidat.isFile()) {
+                return kandidat;
+            }
+        }
+        return persis;
+    }
+
+    /** Path logo Mykomos. */
+    public static final String PATH_LOGO = "assets/logo-mykomos.png";
+
+    /** Logo yang sudah dimuat (null bila belum dicoba / tidak ada). */
+    private static BufferedImage logoDimuat;
+
+    /** Penanda logo sudah pernah dicoba dimuat. */
+    private static boolean logoDicoba;
+
+    /**
+     * Memuat gambar logo Mykomos dari {@code assets/logo-mykomos.png}.
+     *
+     * @return gambar logo, atau {@code null} bila berkasnya tidak ada
+     */
+    public static BufferedImage gambarLogo() {
+        if (!logoDicoba) {
+            logoDicoba = true;
+            try {
+                File berkas = new File(PATH_LOGO);
+                if (berkas.isFile()) {
+                    logoDimuat = ImageIO.read(berkas);
+                }
+            } catch (Exception abaikan) {
+                logoDimuat = null;
+            }
+        }
+        return logoDimuat;
+    }
+
+    /**
+     * Membuat ikon logo berskala lebar tertentu (rasio dijaga).
+     *
+     * @param lebar lebar ikon hasil dalam piksel
+     * @return ikon logo, atau {@code null} bila logo tidak tersedia
+     */
+    public static ImageIcon logo(int lebar) {
+        BufferedImage asli = gambarLogo();
+        if (asli == null) {
+            return null;
+        }
+        int tinggi = Math.max(1, (int) Math.round((double) lebar * asli.getHeight() / asli.getWidth()));
+        BufferedImage hasil = new BufferedImage(lebar, tinggi, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = hasil.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(asli, 0, 0, lebar, tinggi, null);
+        g.dispose();
+        return new ImageIcon(hasil);
     }
 
     /**

@@ -11,6 +11,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -76,6 +77,9 @@ public class AdminFrame extends JFrame {
      */
     public AdminFrame(Konteks konteks, Admin admin) {
         super("Mykomos — Admin");
+        if (Tema.gambarLogo() != null) {
+            setIconImage(Tema.gambarLogo());
+        }
         this.konteks = konteks;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1080, 700);
@@ -106,6 +110,9 @@ public class AdminFrame extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
         JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         kiri.setBackground(Tema.PLUM);
+        if (Tema.logo(40) != null) {
+            kiri.add(new JLabel(Tema.logo(40)));
+        }
         kiri.add(Tema.label("Mykomos", Tema.FONT_JUDUL, Tema.IVORY));
         kiri.add(Tema.label("Panel admin", Tema.FONT_BODY, Tema.EMAS_TERANG));
         panel.add(kiri, BorderLayout.WEST);

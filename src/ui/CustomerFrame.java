@@ -79,6 +79,9 @@ public class CustomerFrame extends JFrame {
      */
     public CustomerFrame(Konteks konteks, Customer customer) {
         super("Mykomos — Katalog");
+        if (Tema.gambarLogo() != null) {
+            setIconImage(Tema.gambarLogo());
+        }
         this.konteks = konteks;
         this.customer = customer;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -105,6 +108,9 @@ public class CustomerFrame extends JFrame {
 
         JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         kiri.setBackground(Tema.PLUM);
+        if (Tema.logo(40) != null) {
+            kiri.add(new JLabel(Tema.logo(40)));
+        }
         kiri.add(Tema.label("Mykomos", Tema.FONT_JUDUL, Tema.IVORY));
         kiri.add(Tema.label("Katalog parfum", Tema.FONT_BODY, Tema.EMAS_TERANG));
         panel.add(kiri, BorderLayout.WEST);

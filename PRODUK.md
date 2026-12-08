@@ -1,7 +1,7 @@
 # Daftar Produk Mykomos
 
 14 produk: 8 parfum + 6 printilan. Slug dipakai sebagai nama file foto
-(`assets/produk/<slug>.png`) dan id di data aplikasi.
+(`assets/produk/<slug>.jpeg`) dan id di data aplikasi.
 
 ## Parfum
 

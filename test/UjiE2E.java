@@ -6,6 +6,7 @@ import model.Bank;
 import model.Barang;
 import model.COD;
 import model.Customer;
+import model.DataStore;
 import model.Invoice;
 import model.Keranjang;
 import model.QRIS;
@@ -20,8 +21,10 @@ import ui.Konteks;
  *
  * <p>Menjalankan alur yang sama dengan yang dipakai GUI: login pelanggan dan
  * admin, isi keranjang, checkout QRIS/Bank/COD, admin menerima transaksi,
- * invoice terbit dan stok berkurang, plus kasus gagal (login salah, stok
- * tidak cukup, data tidak ditemukan). Jalankan dari folder akar proyek:</p>
+ * invoice terbit dan stok berkurang, plus kasus gagal dan edge case hasil
+ * audit (qty tidak valid, checkout kosong, reservasi stok pesanan pending,
+ * data barang tidak valid, id duplikat, simpan/muat ulang katalog).
+ * Jalankan dari folder akar proyek:</p>
  *
  * <pre>
  * javac -d out $(find src test -name "*.java")
@@ -38,6 +41,10 @@ public class UjiE2E {
 
     /** Jumlah kasus yang gagal. */
     private static int gagal = 0;
+
+    /** Kelas uji hanya dijalankan lewat {@link #main(String[])}. */
+    private UjiE2E() {
+    }
 
     /**
      * Menjalankan seluruh kasus uji.
@@ -150,11 +157,140 @@ public class UjiE2E {
         konteks.getKatalog().hapus("uji-baru");
         cek("admin tambah/edit/hapus barang", kelolaOk && konteks.getKatalog().size() == 14);
 
+        // 15. Checkout keranjang kosong ditolak.
+        boolean checkoutKosongDitolak = false;
+        try {
+            konteks.checkout(customer, new Keranjang(), new QRIS());
+        } catch (IllegalArgumentException e) {
+            checkoutKosongDitolak = true;
+        }
+        cek("checkout keranjang kosong ditolak", checkoutKosongDitolak);
+
+        // 16. Qty nol dan negatif ditolak di keranjang.
+        boolean qtyNolDitolak = false;
+        try {
+            new Keranjang().tambahBarang(inception, 0);
+        } catch (IllegalArgumentException e) {
+            qtyNolDitolak = true;
+        }
+        cek("qty nol ditolak", qtyNolDitolak);
+        boolean qtyNegatifDitolak = false;
+        try {
+            Keranjang k = new Keranjang();
+            k.tambahBarang(inception, 1);
+            k.ubahQty("inception", -1);
+        } catch (IllegalArgumentException e) {
+            qtyNegatifDitolak = true;
+        }
+        cek("qty negatif ditolak", qtyNegatifDitolak);
+
+        // 17. Data barang tidak valid ditolak konstruktor (harga/stok/nama).
+        cek("harga negatif ditolak", ditolak(() ->
+                new Barang("x1", "X", "Parfum", "Fresh", -1, 1, "")));
+        cek("harga nol ditolak", ditolak(() ->
+                new Barang("x2", "X", "Parfum", "Fresh", 0, 1, "")));
+        cek("stok negatif ditolak", ditolak(() ->
+                new Barang("x3", "X", "Parfum", "Fresh", 1000, -1, "")));
+        cek("nama kosong ditolak", ditolak(() ->
+                new Barang("x4", " ", "Parfum", "Fresh", 1000, 1, "")));
+
+        // 18. ID barang duplikat ditolak katalog.
+        boolean idDuplikatDitolak = false;
+        try {
+            konteks.getKatalog().tambah(new Barang("inception", "Inception Lagi",
+                    "Parfum", "Fresh", 1000, 1, ""));
+        } catch (IllegalArgumentException e) {
+            idDuplikatDitolak = true;
+        }
+        cek("id duplikat ditolak", idDuplikatDitolak);
+
+        // 19. Login kosong dan pembayaran total nol ditolak.
+        boolean loginKosongDitolak = false;
+        try {
+            konteks.login("", "");
+        } catch (LoginGagalException e) {
+            loginKosongDitolak = true;
+        }
+        cek("login kosong ditolak", loginKosongDitolak);
+        cek("pembayaran total nol ditolak", ditolak(() -> new QRIS().proses(0)));
+
+        // 20. Reservasi pending mencegah oversell: Empire stok 18 dipesan
+        // seluruhnya (PENDING), checkout berikutnya untuk Empire ditolak
+        // walau stok fisik belum berkurang.
+        Barang empire = konteks.getKatalog().cariById("empire");
+        Keranjang keranjangEmpire = new Keranjang();
+        keranjangEmpire.tambahBarang(empire, empire.getStok());
+        Transaksi trxEmpire = konteks.checkout(customer, keranjangEmpire, new QRIS());
+        cek("guard transaksi pending terdeteksi",
+                konteks.adaTransaksiPendingUntuk("empire")
+                        && konteks.qtyDireservasiPending("empire") == 18);
+        Keranjang keranjangEmpire2 = new Keranjang();
+        keranjangEmpire2.tambahBarang(empire, 1);
+        boolean oversellDitolak = false;
+        try {
+            konteks.checkout(customer, keranjangEmpire2, new COD());
+        } catch (StokTidakCukupException e) {
+            oversellDitolak = true;
+        }
+        cek("checkout melebihi stok bebas ditolak", oversellDitolak
+                && !keranjangEmpire2.isEmpty());
+        konteks.terimaTransaksi(trxEmpire);
+        cek("stok habis setelah diterima + guard lepas",
+                empire.getStok() == 0 && !konteks.adaTransaksiPendingUntuk("empire"));
+
+        // 21. ID transaksi selalu unik walau checkout berurutan cepat.
+        Keranjang kA = new Keranjang();
+        kA.tambahBarang(konteks.getKatalog().cariById("slow-living"), 1);
+        Keranjang kB = new Keranjang();
+        kB.tambahBarang(konteks.getKatalog().cariById("slow-living"), 1);
+        Transaksi trxA = konteks.checkout(customer, kA, new QRIS());
+        Transaksi trxB = konteks.checkout(customer, kB, new QRIS());
+        cek("id transaksi unik", !trxA.getId().equals(trxB.getId()));
+
+        // 22. Simpan katalog ke CSV lalu muat ulang: data utuh (roundtrip).
+        java.nio.file.Path berkasUji = java.nio.file.Files.createTempFile("mykomos-uji", ".csv");
+        DataStore ds = new DataStore();
+        ds.simpanBarang(konteks.getKatalog(), berkasUji.toString());
+        boolean roundtrip = ds.loadBarang(berkasUji.toString()).size() == 14
+                && ds.loadBarang(berkasUji.toString()).cariById("reflection").getHarga() == 179000;
+        java.nio.file.Files.deleteIfExists(berkasUji);
+        cek("simpan dan muat ulang katalog", roundtrip);
+
+        // 23. Invoice per transaksi untuk dua sisi (pembeli dan penjual):
+        // pending belum punya invoice; setelah diterima, invoiceUntuk
+        // mengembalikan invoice transaksi itu sendiri, bukan yang lain.
+        cek("invoice pending belum terbit", konteks.invoiceUntuk(trxBank) == null);
+        Invoice invoiceQris = konteks.invoiceUntuk(trxQris);
+        cek("invoice per transaksi cocok", invoiceQris != null
+                && invoiceQris.getIdTransaksi().equals(trxQris.getId())
+                && invoiceQris.getId().equals("INV-" + trxQris.getId()));
+        konteks.terimaTransaksi(trxBank);
+        Invoice invoiceBank = konteks.invoiceUntuk(trxBank);
+        cek("invoice terbit setelah diterima (sisi admin)", invoiceBank != null
+                && invoiceBank.getIdTransaksi().equals(trxBank.getId())
+                && !invoiceBank.getId().equals(invoiceQris.getId()));
+        cek("invoice transaksi tak dikenal null", konteks.invoiceUntuk(null) == null);
+
         System.out.println();
         System.out.println("Hasil: " + lulus + " lulus, " + gagal + " gagal dari "
                 + (lulus + gagal) + " kasus.");
         if (gagal > 0) {
             System.exit(1);
+        }
+    }
+
+    /**
+     * Mengecek apakah aksi melempar IllegalArgumentException.
+     *
+     * @param aksi aksi yang dijalankan
+     * @return {@code true} jika aksi ditolak dengan IllegalArgumentException
+     */
+    private static boolean ditolak(Runnable aksi) {
+        try {
+            aksi.run();
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
         }
     }
 

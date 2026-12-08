@@ -26,11 +26,13 @@ Kelas A, Universitas Syiah Kuala. Presentasi online, tenggat kumpul
   dan **invoice** terbit masuk riwayat belanja pelanggan.
 - Panel admin: tambah, edit, hapus barang dan terima transaksi masuk.
 
-Konsep OOP yang dipakai: abstraction (`Akun`, `Pembayaran` abstract class),
-inheritance (`Admin`/`Customer`, `QRIS`/`Bank`/`COD`), polymorphism
-(instruksi pembayaran per metode), encapsulation, collection
-(`ArrayList`/`List`), dan exception handling (`LoginGagalException`,
-`StokTidakCukupException`, `DataTidakDitemukanException`).
+Konsep OOP yang dipakai: abstraction (`Akun`, `Pembayaran` abstract class,
+dan interface `ui/AksiKeranjang`), inheritance (`Admin`/`Customer`,
+`QRIS`/`Bank`/`COD`), polymorphism (instruksi pembayaran per metode),
+encapsulation, collection (`ArrayList`/`List`), dan exception handling
+(`LoginGagalException`, `StokTidakCukupException`,
+`DataTidakDitemukanException`). Peta lengkap konsep ke file dan panduan
+demonstrasi ada di `DEMO.md`.
 
 ## Cara menjalankan
 
@@ -41,6 +43,17 @@ folder `data/` dan `assets/`):
 javac -d out $(find src -name "*.java")
 java -cp out Main
 ```
+
+Windows (Command Prompt):
+
+```bat
+javac -d out src\Main.java src\model\*.java src\model\exception\*.java src\ui\*.java
+java -cp out Main
+```
+
+Perubahan katalog dan stok oleh admin disimpan kembali ke
+`data/barang.csv`; transaksi dan invoice tersimpan di memori selama
+aplikasi berjalan.
 
 Akun demo:
 
@@ -57,7 +70,9 @@ java -cp out test.UjiE2E
 ```
 
 Menguji alur login, keranjang, checkout QRIS/Bank/COD, admin menerima
-transaksi, invoice, stok, dan kasus gagal — 18 kasus.
+transaksi, invoice, stok, kasus gagal, dan edge case hasil audit (qty
+tidak valid, checkout kosong, reservasi stok pesanan pending, data barang
+tidak valid, id duplikat, simpan/muat ulang katalog) — 37 kasus.
 
 ## Struktur
 
@@ -71,6 +86,7 @@ src/
     LoginFrame.java    jendela login
     CustomerFrame.java katalog + keranjang pelanggan
     KartuBarang.java   kartu satu produk
+    AksiKeranjang.java interface kontrak aksi tambah ke keranjang
     CheckoutDialog.java pilihan pembayaran QRIS/Bank/COD
     InvoiceDialog.java tampilan invoice
     AdminFrame.java    kelola barang + terima transaksi
@@ -82,14 +98,16 @@ file.txt               daftar barang untuk pengumpulan
 
 ## Foto produk
 
-Foto dibaca dari `assets/produk/<slug>.png` sesuai slug di `PRODUK.md`:
-`inception.png`, `reflection.png`, `sorrento.png`, `empire.png`,
-`glitch.png`, `slow-living.png`, `california-signature.png`,
-`bonfire-vanilla.png`, `alkohol-500ml.png`, `alkohol-1l.png`,
-`botol-spray-30ml.png`, `botol-spray-50ml.png`, `botol-spray-100ml.png`,
-`pipet-gelas-ukur.png`. Selama foto belum ada, katalog menampilkan
-placeholder inisial produk; foto asli tinggal diletakkan di folder itu
-tanpa mengubah kode.
+Foto dibaca dari `assets/produk/<slug>.jpeg` sesuai slug di `PRODUK.md`:
+`inception.jpeg`, `reflection.jpeg`, `sorrento.jpeg`, `empire.jpeg`,
+`glitch.jpeg`, `slow-living.jpeg`, `california-signature.jpeg`,
+`bonfire-vanilla.jpeg`, `alkohol-500ml.jpeg`, `alkohol-1l.jpeg`,
+`botol-spray-30ml.jpeg`, `botol-spray-50ml.jpeg`, `botol-spray-100ml.jpeg`,
+`pipet-gelas-ukur.jpeg`. Pemuat foto menerima ekstensi `.jpeg`, `.jpg`,
+dan `.png`; bila foto tidak ada, katalog menampilkan placeholder inisial
+produk. Logo merek ada di `assets/logo-mykomos.png` dan tampil di layar
+login, header katalog/admin, dan ikon jendela.
 
 Dokumen arah produk: `PRD.md`, daftar produk: `PRODUK.md`, pembagian
-kerja: `JOBDESK.md`.
+kerja: `JOBDESK.md`, panduan demo dan antisipasi pertanyaan penguji:
+`DEMO.md`.

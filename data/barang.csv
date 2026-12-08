@@ -1,15 +1,15 @@
 id,nama,kategori,notes,harga,stok,foto
-inception,Inception,Parfum,"Fresh, Citrus, Clean",189000,24,assets/produk/inception.png
-reflection,Reflection,Parfum,"Fresh, Aquatic, Woody",179000,24,assets/produk/reflection.png
-sorrento,Sorrento,Parfum,"Aromatic, Citrus, Mint",169000,24,assets/produk/sorrento.png
-empire,Empire,Parfum,"Fruity, Smoky, Woody",199000,18,assets/produk/empire.png
-glitch,Glitch,Parfum,"Fruity, Smoky, Fresh",159000,24,assets/produk/glitch.png
-slow-living,Slow Living,Parfum,"Citrus, Floral, Musk",149000,24,assets/produk/slow-living.png
-california-signature,California Signature,Parfum,"Citrus, Woody, Aromatic",189000,18,assets/produk/california-signature.png
-bonfire-vanilla,Bonfire Vanilla,Parfum,"Warm, Sweet, Smoky",169000,24,assets/produk/bonfire-vanilla.png
-alkohol-500ml,Alkohol 96% 500ml,Printilan,"",45000,48,assets/produk/alkohol-500ml.png
-alkohol-1l,Alkohol 96% 1L,Printilan,"",75000,24,assets/produk/alkohol-1l.png
-botol-spray-30ml,Botol Spray Kaca 30ml,Printilan,"",15000,48,assets/produk/botol-spray-30ml.png
-botol-spray-50ml,Botol Spray Kaca 50ml,Printilan,"",18000,48,assets/produk/botol-spray-50ml.png
-botol-spray-100ml,Botol Spray 100ml,Printilan,"",20000,48,assets/produk/botol-spray-100ml.png
-pipet-gelas-ukur,Pipet + Gelas Ukur Set,Printilan,"",25000,24,assets/produk/pipet-gelas-ukur.png
+inception,Inception,Parfum,"Fresh, Citrus, Clean",189000,24,assets/produk/inception.jpeg
+reflection,Reflection,Parfum,"Fresh, Aquatic, Woody",179000,24,assets/produk/reflection.jpeg
+sorrento,Sorrento,Parfum,"Aromatic, Citrus, Mint",169000,24,assets/produk/sorrento.jpeg
+empire,Empire,Parfum,"Fruity, Smoky, Woody",199000,18,assets/produk/empire.jpeg
+glitch,Glitch,Parfum,"Fruity, Smoky, Fresh",159000,24,assets/produk/glitch.jpeg
+slow-living,Slow Living,Parfum,"Citrus, Floral, Musk",149000,24,assets/produk/slow-living.jpeg
+california-signature,California Signature,Parfum,"Citrus, Woody, Aromatic",189000,18,assets/produk/california-signature.jpeg
+bonfire-vanilla,Bonfire Vanilla,Parfum,"Warm, Sweet, Smoky",169000,24,assets/produk/bonfire-vanilla.jpeg
+alkohol-500ml,Alkohol 96% 500ml,Printilan,"",45000,48,assets/produk/alkohol-500ml.jpeg
+alkohol-1l,Alkohol 96% 1L,Printilan,"",75000,24,assets/produk/alkohol-1l.jpeg
+botol-spray-30ml,Botol Spray Kaca 30ml,Printilan,"",15000,48,assets/produk/botol-spray-30ml.jpeg
+botol-spray-50ml,Botol Spray Kaca 50ml,Printilan,"",18000,48,assets/produk/botol-spray-50ml.jpeg
+botol-spray-100ml,Botol Spray 100ml,Printilan,"",20000,48,assets/produk/botol-spray-100ml.jpeg
+pipet-gelas-ukur,Pipet + Gelas Ukur Set,Printilan,"",25000,24,assets/produk/pipet-gelas-ukur.jpeg

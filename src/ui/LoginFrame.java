@@ -55,6 +55,9 @@ public class LoginFrame extends JFrame {
     public LoginFrame(Konteks konteks) {
         super("Mykomos — Login");
         this.konteks = konteks;
+        if (Tema.gambarLogo() != null) {
+            setIconImage(Tema.gambarLogo());
+        }
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(880, 560);
         setLocationRelativeTo(null);
@@ -83,19 +86,20 @@ public class LoginFrame extends JFrame {
         c.insets = new Insets(4, 0, 4, 0);
 
         c.gridy = 0;
+        if (Tema.logo(120) != null) {
+            JLabel lblLogo = new JLabel(Tema.logo(120));
+            c.insets = new Insets(0, 0, 18, 0);
+            panel.add(lblLogo, c);
+            c.insets = new Insets(4, 0, 4, 0);
+            c.gridy = 1;
+        }
         panel.add(Tema.label("M Y K O M O S", Tema.FONT_KECIL, Tema.EMAS_TERANG), c);
-        c.gridy = 1;
+        c.gridy++;
         panel.add(Tema.label("Mykomos", Tema.FONT_MEREK, Tema.IVORY), c);
-        c.gridy = 2;
+        c.gridy++;
         panel.add(Tema.label("Parfum yang tinggal lebih lama", Tema.FONT_BODY, Tema.EMAS_TERANG), c);
-        c.gridy = 3;
+        c.gridy++;
         panel.add(Tema.label("dari kesan pertama.", Tema.FONT_BODY, Tema.EMAS_TERANG), c);
-        c.gridy = 4;
-        c.insets = new Insets(28, 0, 4, 0);
-        panel.add(Tema.label("8 varian parfum + printilan racik,", Tema.FONT_KECIL, Tema.IVORY), c);
-        c.gridy = 5;
-        c.insets = new Insets(2, 0, 4, 0);
-        panel.add(Tema.label("dipesan dari satu katalog.", Tema.FONT_KECIL, Tema.IVORY), c);
         return panel;
     }
 

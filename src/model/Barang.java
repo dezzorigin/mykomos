@@ -42,15 +42,35 @@ public class Barang {
      * @param harga    harga dalam rupiah
      * @param stok     jumlah stok tersedia
      * @param foto     path foto produk
+     * @throws IllegalArgumentException jika id/nama/kategori kosong, harga
+     *                                  tidak lebih dari 0, atau stok negatif
      */
     public Barang(String id, String nama, String kategori, String notes, int harga, int stok, String foto) {
-        this.id = id;
-        this.nama = nama;
-        this.kategori = kategori;
-        this.notes = notes;
-        this.harga = harga;
-        this.stok = stok;
-        this.foto = foto;
+        // Validasi di konstruktor sama ketatnya dengan setter, agar data
+        // tidak valid (mis. harga/stok negatif dari CSV) tidak pernah
+        // menjadi objek Barang.
+        this.id = validasiWajib(id, "ID barang tidak boleh kosong.");
+        this.nama = validasiWajib(nama, "Nama barang tidak boleh kosong.");
+        this.kategori = validasiWajib(kategori, "Kategori barang tidak boleh kosong.");
+        this.notes = notes == null ? "" : notes;
+        setHarga(harga);
+        setStok(stok);
+        this.foto = foto == null ? "" : foto;
+    }
+
+    /**
+     * Memvalidasi nilai string wajib.
+     *
+     * @param nilai nilai yang diperiksa
+     * @param pesan pesan error bila tidak valid
+     * @return nilai yang sudah di-trim
+     * @throws IllegalArgumentException jika nilai null atau kosong
+     */
+    private static String validasiWajib(String nilai, String pesan) {
+        if (nilai == null || nilai.trim().isEmpty()) {
+            throw new IllegalArgumentException(pesan);
+        }
+        return nilai.trim();
     }
 
     /**
@@ -68,7 +88,7 @@ public class Barang {
      * @param id id barang
      */
     public void setId(String id) {
-        this.id = id;
+        this.id = validasiWajib(id, "ID barang tidak boleh kosong.");
     }
 
     /**
@@ -86,7 +106,7 @@ public class Barang {
      * @param nama nama barang
      */
     public void setNama(String nama) {
-        this.nama = nama;
+        this.nama = validasiWajib(nama, "Nama barang tidak boleh kosong.");
     }
 
     /**
@@ -104,7 +124,7 @@ public class Barang {
      * @param kategori kategori barang
      */
     public void setKategori(String kategori) {
-        this.kategori = kategori;
+        this.kategori = validasiWajib(kategori, "Kategori barang tidak boleh kosong.");
     }
 
     /**
@@ -122,7 +142,7 @@ public class Barang {
      * @param notes notes barang
      */
     public void setNotes(String notes) {
-        this.notes = notes;
+        this.notes = notes == null ? "" : notes;
     }
 
     /**
@@ -138,11 +158,11 @@ public class Barang {
      * Mengatur harga barang.
      *
      * @param harga harga dalam rupiah
-     * @throws IllegalArgumentException jika harga bernilai negatif
+     * @throws IllegalArgumentException jika harga tidak lebih dari 0
      */
     public void setHarga(int harga) {
-        if (harga < 0) {
-            throw new IllegalArgumentException("Harga tidak boleh negatif.");
+        if (harga <= 0) {
+            throw new IllegalArgumentException("Harga harus lebih dari 0.");
         }
         this.harga = harga;
     }
@@ -184,7 +204,7 @@ public class Barang {
      * @param foto path foto
      */
     public void setFoto(String foto) {
-        this.foto = foto;
+        this.foto = foto == null ? "" : foto;
     }
 
     /**

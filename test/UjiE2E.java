@@ -42,6 +42,10 @@ public class UjiE2E {
     /** Jumlah kasus yang gagal. */
     private static int gagal = 0;
 
+    /** Kelas uji hanya dijalankan lewat {@link #main(String[])}. */
+    private UjiE2E() {
+    }
+
     /**
      * Menjalankan seluruh kasus uji.
      *
@@ -251,6 +255,21 @@ public class UjiE2E {
                 && ds.loadBarang(berkasUji.toString()).cariById("reflection").getHarga() == 179000;
         java.nio.file.Files.deleteIfExists(berkasUji);
         cek("simpan dan muat ulang katalog", roundtrip);
+
+        // 23. Invoice per transaksi untuk dua sisi (pembeli dan penjual):
+        // pending belum punya invoice; setelah diterima, invoiceUntuk
+        // mengembalikan invoice transaksi itu sendiri, bukan yang lain.
+        cek("invoice pending belum terbit", konteks.invoiceUntuk(trxBank) == null);
+        Invoice invoiceQris = konteks.invoiceUntuk(trxQris);
+        cek("invoice per transaksi cocok", invoiceQris != null
+                && invoiceQris.getIdTransaksi().equals(trxQris.getId())
+                && invoiceQris.getId().equals("INV-" + trxQris.getId()));
+        konteks.terimaTransaksi(trxBank);
+        Invoice invoiceBank = konteks.invoiceUntuk(trxBank);
+        cek("invoice terbit setelah diterima (sisi admin)", invoiceBank != null
+                && invoiceBank.getIdTransaksi().equals(trxBank.getId())
+                && !invoiceBank.getId().equals(invoiceQris.getId()));
+        cek("invoice transaksi tak dikenal null", konteks.invoiceUntuk(null) == null);
 
         System.out.println();
         System.out.println("Hasil: " + lulus + " lulus, " + gagal + " gagal dari "

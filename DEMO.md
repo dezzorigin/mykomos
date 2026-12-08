@@ -37,14 +37,14 @@ javac -d out src\Main.java src\model\*.java src\model\exception\*.java src\ui\*.
 java -cp out Main
 ```
 
-Uji end-to-end headless (33 kasus, tanpa membuka GUI):
+Uji end-to-end headless (37 kasus, tanpa membuka GUI):
 
 ```bash
 javac -d out $(find src test -name "*.java")
 java -cp out test.UjiE2E
 ```
 
-Hasil yang diharapkan: `Hasil: 33 lulus, 0 gagal dari 33 kasus.`
+Hasil yang diharapkan: `Hasil: 37 lulus, 0 gagal dari 37 kasus.`
 
 ## Urutan demo (sekitar 5–7 menit)
 
@@ -66,10 +66,12 @@ Hasil yang diharapkan: `Hasil: 33 lulus, 0 gagal dari 33 kasus.`
    Pilih QRIS, klik "Buat pesanan". Muncul nomor pesanan status PENDING.
    Jelaskan: stok **belum** berkurang dan qty pesanan pending dihitung
    sebagai reservasi supaya tidak oversell.
-5. **Riwayat pelanggan.** Klik "Riwayat belanja": transaksi PENDING tampil,
-   invoice belum terbit.
+5. **Riwayat pelanggan.** Klik "Riwayat belanja": transaksi tampil sebagai
+   tabel. Klik ganda baris pesanan tadi — rincian pesanan terbuka dengan
+   status PENDING (invoice resmi belum terbit).
 6. **Logout, login admin** (`admin` / `admin123`). Tab "Transaksi masuk"
-   menampilkan pesanan tadi. Klik "Terima transaksi terpilih": invoice
+   menampilkan pesanan tadi; klik ganda barisnya untuk melihat rincian
+   yang sama dari sisi penjual. Klik "Terima transaksi terpilih": invoice
    terbit dan tampil, stok berkurang, dan katalog tersimpan kembali ke
    `data/barang.csv`. Coba terima transaksi yang sama sekali lagi —
    ditolak ("Transaksi ini sudah diterima").
@@ -78,12 +80,14 @@ Hasil yang diharapkan: `Hasil: 33 lulus, 0 gagal dari 33 kasus.`
    edit harga produk lain, hapus produk uji. Sebutkan barang yang masih
    ada di pesanan PENDING tidak bisa dihapus/diganti harganya.
 8. **Kembali sebagai pelanggan.** Logout, login `customer` lagi, buka
-   riwayat: status DITERIMA dan invoice tampil. Tutup dengan menunjukkan
+   riwayat: status DITERIMA; klik ganda barisnya, invoice resmi yang sama
+   dengan sisi admin tampil. Tutup dengan menunjukkan
    struktur repo GitHub dan pembagian kontribusi tiap anggota.
 
 Cadangan bila demo live bermasalah: `screenshot-login.png`,
-`screenshot-katalog.png`, `screenshot-admin.png`, dan
-`screenshot-invoice.png` di akar repo adalah tangkapan aplikasi asli.
+`screenshot-katalog.png`, `screenshot-checkout.png`, `screenshot-riwayat.png`,
+`screenshot-invoice.png`, `screenshot-admin.png`, dan
+`screenshot-invoice-admin.png` di akar repo adalah tangkapan aplikasi asli.
 
 ## Peta konsep OOP ke kode
 
@@ -159,7 +163,7 @@ Semua ditolak berlapis: UI memvalidasi formulir admin (slug, rentang harga
 dan stok, angka), model memvalidasi di konstruktor dan setter `Barang`,
 `Keranjang` menolak qty ≤ 0 dan melebihi stok, checkout keranjang kosong
 ditolak, pembayaran total ≤ 0 ditolak. Kasus-kasusnya ada di uji e2e
-33 kasus.
+37 kasus.
 
 **"Siapa mengerjakan apa? Buktinya?"**
 Mellani data + model (`src/model`, `data/barang.csv`, `file.txt`), Hermanda

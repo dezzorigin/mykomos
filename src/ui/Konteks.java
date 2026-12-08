@@ -237,6 +237,30 @@ public class Konteks {
     }
 
     /**
+     * Mengembalikan invoice yang sudah terbit untuk sebuah transaksi.
+     *
+     * <p>Dipakai sisi pembeli (riwayat belanja) dan sisi penjual (tab
+     * transaksi admin) agar keduanya membuka invoice yang sama untuk
+     * transaksi yang sama. Transaksi yang masih PENDING belum mempunyai
+     * invoice, sehingga hasilnya {@code null}.</p>
+     *
+     * @param transaksi transaksi yang dicari invoice-nya
+     * @return invoice terbit untuk transaksi itu, atau {@code null} bila
+     *         transaksi masih PENDING / tidak dikenal
+     */
+    public Invoice invoiceUntuk(Transaksi transaksi) {
+        if (transaksi == null) {
+            return null;
+        }
+        for (Invoice inv : invoice) {
+            if (inv.getIdTransaksi().equals(transaksi.getId())) {
+                return inv;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Mengembalikan riwayat invoice milik seorang pelanggan.
      *
      * @param username username pelanggan

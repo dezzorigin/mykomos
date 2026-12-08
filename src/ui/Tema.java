@@ -17,7 +17,11 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.border.Border;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
 
 /**
  * Tema visual Mykomos: ivory hangat, plum gelap, dan aksen emas.
@@ -72,6 +76,12 @@ public final class Tema {
 
     /** Font judul jendela. */
     public static final Font FONT_JUDUL = new Font("Serif", Font.BOLD, 26);
+
+    /** Font judul bagian di dalam jendela. */
+    public static final Font FONT_JUDUL_KECIL = new Font("Serif", Font.BOLD, 20);
+
+    /** Font nama produk pada kartu katalog. */
+    public static final Font FONT_NAMA = new Font("Serif", Font.BOLD, 17);
 
     /** Font subjudul. */
     public static final Font FONT_SUBJUDUL = new Font("SansSerif", Font.BOLD, 15);
@@ -155,6 +165,114 @@ public final class Tema {
         label.setFont(font);
         label.setForeground(warna);
         return label;
+    }
+
+    /**
+     * Membuat border kartu: garis tipis warna garis dengan ruang dalam.
+     *
+     * @param ruang ruang dalam (padding) semua sisi dalam piksel
+     * @return border kartu siap pakai
+     */
+    public static Border borderKartu(int ruang) {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(GARIS, 1),
+                BorderFactory.createEmptyBorder(ruang, ruang, ruang, ruang));
+    }
+
+    /**
+     * Menerapkan gaya tabel Mykomos: header plum berteks ivory, baris zebra
+     * ivory/kartu, seleksi plum muda, dan garis horizontal halus.
+     *
+     * @param tabel tabel yang diberi gaya
+     */
+    public static void gayaTabel(JTable tabel) {
+        tabel.setFont(FONT_BODY);
+        tabel.setForeground(TEKS);
+        tabel.setBackground(KARTU);
+        tabel.setRowHeight(30);
+        tabel.setShowVerticalLines(false);
+        tabel.setGridColor(GARIS);
+        tabel.setSelectionBackground(PLUM_MUDA);
+        tabel.setSelectionForeground(IVORY);
+        tabel.setFillsViewportHeight(true);
+        JTableHeader header = tabel.getTableHeader();
+        header.setFont(FONT_BODY_TEBAL);
+        header.setBackground(PLUM);
+        header.setForeground(IVORY);
+        header.setReorderingAllowed(false);
+        ((DefaultTableCellRenderer) header.getDefaultRenderer())
+                .setHorizontalAlignment(SwingConstants.LEFT);
+        tabel.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            /** Versi serialisasi renderer. */
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable t, Object nilai,
+                    boolean terpilih, boolean fokus, int baris, int kolom) {
+                java.awt.Component c = super.getTableCellRendererComponent(
+                        t, nilai, terpilih, fokus, baris, kolom);
+                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                if (!terpilih) {
+                    setBackground(baris % 2 == 0 ? KARTU : IVORY);
+                    setForeground(TEKS);
+                }
+                return c;
+            }
+        });
+    }
+
+    /**
+     * Renderer sel status transaksi: PENDING emas gelap, DITERIMA hijau,
+     * keduanya tebal; latar zebra dan seleksi mengikuti {@link #gayaTabel}.
+     *
+     * @return renderer kolom status
+     */
+    public static DefaultTableCellRenderer rendererStatus() {
+        return new DefaultTableCellRenderer() {
+            /** Versi serialisasi renderer. */
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable t, Object nilai,
+                    boolean terpilih, boolean fokus, int baris, int kolom) {
+                java.awt.Component c = super.getTableCellRendererComponent(
+                        t, nilai, terpilih, fokus, baris, kolom);
+                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                setFont(FONT_BODY_TEBAL);
+                if (!terpilih) {
+                    setBackground(baris % 2 == 0 ? KARTU : IVORY);
+                    setForeground("DITERIMA".equals(nilai) ? HIJAU : EMAS);
+                }
+                return c;
+            }
+        };
+    }
+
+    /**
+     * Renderer sel rata kanan/kiri dengan latar zebra seperti gaya tabel.
+     *
+     * @param rata perataan horizontal, mis. {@link SwingConstants#RIGHT}
+     * @return renderer sel
+     */
+    public static DefaultTableCellRenderer rendererRata(int rata) {
+        return new DefaultTableCellRenderer() {
+            /** Versi serialisasi renderer. */
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable t, Object nilai,
+                    boolean terpilih, boolean fokus, int baris, int kolom) {
+                java.awt.Component c = super.getTableCellRendererComponent(
+                        t, nilai, terpilih, fokus, baris, kolom);
+                setHorizontalAlignment(rata);
+                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                if (!terpilih) {
+                    setBackground(baris % 2 == 0 ? KARTU : IVORY);
+                    setForeground(TEKS);
+                }
+                return c;
+            }
+        };
     }
 
     /** Cache ikon foto yang sudah diskalakan, kunci path+ukuran. */

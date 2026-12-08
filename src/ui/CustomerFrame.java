@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -13,12 +12,13 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 import model.Barang;
 import model.Customer;
-import model.Invoice;
 import model.Keranjang;
 import model.KeranjangItem;
 import model.Transaksi;
@@ -65,8 +65,11 @@ public class CustomerFrame extends JFrame {
     /** Tabel keranjang. */
     private final JTable tabelKeranjang = new JTable(modelKeranjang);
 
+    /** Judul panel keranjang (memuat jumlah barang). */
+    private final JLabel lblJudulKeranjang = Tema.label("Keranjang", Tema.FONT_JUDUL_KECIL, Tema.PLUM);
+
     /** Label total keranjang. */
-    private final JLabel lblTotal = Tema.label("Total: Rp0", Tema.FONT_SUBJUDUL, Tema.PLUM);
+    private final JLabel lblTotal = Tema.label("Rp0", Tema.FONT_SUBJUDUL, Tema.PLUM);
 
     /** Label status di bawah keranjang. */
     private final JLabel lblStatus = Tema.label(" ", Tema.FONT_KECIL, Tema.TEKS_REDUP);
@@ -142,17 +145,29 @@ public class CustomerFrame extends JFrame {
     }
 
     /**
-     * Area katalog yang dapat digulir.
+     * Area katalog: judul bagian dan grid kartu yang dapat digulir.
      *
-     * @return panel gulir katalog
+     * @return panel katalog
      */
-    private JScrollPane panelKatalogGulir() {
+    private JPanel panelKatalogGulir() {
+        JPanel panel = new JPanel(new BorderLayout(0, 6));
+        panel.setBackground(Tema.IVORY);
+        JPanel kepala = new JPanel(new BorderLayout(0, 2));
+        kepala.setBackground(Tema.IVORY);
+        kepala.setBorder(BorderFactory.createEmptyBorder(18, 20, 4, 20));
+        kepala.add(Tema.label("Katalog", Tema.FONT_JUDUL, Tema.PLUM), BorderLayout.NORTH);
+        kepala.add(Tema.label("Parfum dan printilan racik Mykomos — pilih, atur jumlah, lalu Tambah.",
+                Tema.FONT_BODY, Tema.TEKS_REDUP), BorderLayout.CENTER);
+        panel.add(kepala, BorderLayout.NORTH);
+
         panelKatalog.setBackground(Tema.IVORY);
-        panelKatalog.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 8));
+        panelKatalog.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 8));
         JScrollPane gulir = new JScrollPane(panelKatalog);
         gulir.setBorder(null);
+        gulir.getViewport().setBackground(Tema.IVORY);
         gulir.getVerticalScrollBar().setUnitIncrement(24);
-        return gulir;
+        panel.add(gulir, BorderLayout.CENTER);
+        return panel;
     }
 
     /**
@@ -166,15 +181,26 @@ public class CustomerFrame extends JFrame {
         panel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 1, 0, 0, Tema.GARIS),
                 BorderFactory.createEmptyBorder(20, 18, 20, 18)));
-        panel.setPreferredSize(new Dimension(340, 0));
+        panel.setPreferredSize(new Dimension(352, 0));
 
-        panel.add(Tema.label("Keranjang", Tema.FONT_JUDUL, Tema.PLUM), BorderLayout.NORTH);
+        JPanel kepala = new JPanel(new BorderLayout(0, 2));
+        kepala.setBackground(Tema.KARTU);
+        kepala.add(lblJudulKeranjang, BorderLayout.NORTH);
+        kepala.add(Tema.label("Pilih baris untuk ubah qty atau hapus.",
+                Tema.FONT_KECIL, Tema.TEKS_REDUP), BorderLayout.CENTER);
+        panel.add(kepala, BorderLayout.NORTH);
 
-        tabelKeranjang.setFont(Tema.FONT_BODY);
-        tabelKeranjang.setRowHeight(26);
-        tabelKeranjang.getTableHeader().setFont(Tema.FONT_BODY_TEBAL);
+        Tema.gayaTabel(tabelKeranjang);
+        tabelKeranjang.getColumnModel().getColumn(1)
+                .setCellRenderer(Tema.rendererRata(SwingConstants.CENTER));
+        tabelKeranjang.getColumnModel().getColumn(2)
+                .setCellRenderer(Tema.rendererRata(SwingConstants.RIGHT));
+        tabelKeranjang.getColumnModel().getColumn(0).setPreferredWidth(150);
+        tabelKeranjang.getColumnModel().getColumn(1).setPreferredWidth(52);
+        tabelKeranjang.getColumnModel().getColumn(2).setPreferredWidth(104);
         JScrollPane gulir = new JScrollPane(tabelKeranjang);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS, 1));
+        gulir.getViewport().setBackground(Tema.KARTU);
         panel.add(gulir, BorderLayout.CENTER);
 
         JPanel bawah = new JPanel(new BorderLayout(0, 10));
@@ -195,11 +221,20 @@ public class CustomerFrame extends JFrame {
 
         JPanel ringkas = new JPanel(new BorderLayout(0, 8));
         ringkas.setBackground(Tema.KARTU);
-        ringkas.add(lblTotal, BorderLayout.NORTH);
+        ringkas.add(new JSeparator(), BorderLayout.NORTH);
+        JPanel barisTotal = new JPanel(new BorderLayout());
+        barisTotal.setBackground(Tema.KARTU);
+        barisTotal.add(Tema.label("Total", Tema.FONT_SUBJUDUL, Tema.PLUM), BorderLayout.WEST);
+        lblTotal.setHorizontalAlignment(SwingConstants.RIGHT);
+        barisTotal.add(lblTotal, BorderLayout.EAST);
+        ringkas.add(barisTotal, BorderLayout.CENTER);
+        JPanel aksiCheckout = new JPanel(new BorderLayout(0, 8));
+        aksiCheckout.setBackground(Tema.KARTU);
         JButton tombolCheckout = Tema.tombolUtama("Checkout");
         tombolCheckout.addActionListener(e -> mulaiCheckout());
-        ringkas.add(tombolCheckout, BorderLayout.CENTER);
-        ringkas.add(lblStatus, BorderLayout.SOUTH);
+        aksiCheckout.add(tombolCheckout, BorderLayout.CENTER);
+        aksiCheckout.add(lblStatus, BorderLayout.SOUTH);
+        ringkas.add(aksiCheckout, BorderLayout.SOUTH);
         bawah.add(ringkas, BorderLayout.SOUTH);
 
         panel.add(bawah, BorderLayout.SOUTH);
@@ -241,7 +276,14 @@ public class CustomerFrame extends JFrame {
             modelKeranjang.addRow(new Object[]{
                     item.getBarang().getNama(), item.getQty(), Tema.rupiah(item.getSubtotal())});
         }
-        lblTotal.setText("Total: " + Tema.rupiah(keranjang.hitungTotal()));
+        lblTotal.setText(Tema.rupiah(keranjang.hitungTotal()));
+        lblJudulKeranjang.setText(keranjang.isEmpty()
+                ? "Keranjang"
+                : "Keranjang (" + keranjang.getTotalQty() + ")");
+        if (keranjang.isEmpty()) {
+            lblStatus.setForeground(Tema.TEKS_REDUP);
+            lblStatus.setText("Keranjang kosong — pilih produk dari katalog.");
+        }
     }
 
     /**
@@ -325,26 +367,13 @@ public class CustomerFrame extends JFrame {
         dialog.setVisible(true);
     }
 
-    /** Menampilkan riwayat transaksi dan invoice pelanggan. */
+    /** Menampilkan riwayat transaksi pelanggan; tiap baris bisa dibuka invoice-nya. */
     private void tampilkanRiwayat() {
-        List<Transaksi> daftarTransaksi = konteks.getTransaksiCustomer(customer.getUsername());
-        List<Invoice> daftarInvoice = konteks.getInvoiceCustomer(customer.getUsername());
-        if (daftarTransaksi.isEmpty()) {
+        if (konteks.getTransaksiCustomer(customer.getUsername()).isEmpty()) {
             JOptionPane.showMessageDialog(this, "Belum ada riwayat belanja.",
                     "Riwayat belanja", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        StringBuilder sb = new StringBuilder();
-        for (Transaksi t : daftarTransaksi) {
-            sb.append(t.getId()).append("  ").append(t.getStatus())
-                    .append("  ").append(t.getPembayaran().getNama())
-                    .append("  ").append(Tema.rupiah(t.getTotal())).append('\n');
-        }
-        sb.append("\nInvoice terbit: ").append(daftarInvoice.size());
-        JOptionPane.showMessageDialog(this, sb.toString(),
-                "Riwayat belanja", JOptionPane.INFORMATION_MESSAGE);
-        if (!daftarInvoice.isEmpty()) {
-            new InvoiceDialog(this, daftarInvoice.get(daftarInvoice.size() - 1)).setVisible(true);
-        }
+        new RiwayatDialog(this, konteks, customer).setVisible(true);
     }
 }

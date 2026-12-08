@@ -99,14 +99,7 @@ public class LoginFrame extends JFrame {
         c.gridy++;
         panel.add(Tema.label("Parfum yang tinggal lebih lama", Tema.FONT_BODY, Tema.EMAS_TERANG), c);
         c.gridy++;
-        c.gridy++;
         panel.add(Tema.label("dari kesan pertama.", Tema.FONT_BODY, Tema.EMAS_TERANG), c);
-        c.gridy++;
-        c.insets = new Insets(28, 0, 4, 0);
-        panel.add(Tema.label("8 varian parfum + printilan racik,", Tema.FONT_KECIL, Tema.IVORY), c);
-        c.gridy++;
-        c.insets = new Insets(2, 0, 4, 0);
-        panel.add(Tema.label("dipesan dari satu katalog.", Tema.FONT_KECIL, Tema.IVORY), c);
         return panel;
     }
 

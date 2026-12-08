@@ -72,7 +72,7 @@ java -cp out test.UjiE2E
 Menguji alur login, keranjang, checkout QRIS/Bank/COD, admin menerima
 transaksi, invoice, stok, kasus gagal, dan edge case hasil audit (qty
 tidak valid, checkout kosong, reservasi stok pesanan pending, data barang
-tidak valid, id duplikat, simpan/muat ulang katalog) — 33 kasus.
+tidak valid, id duplikat, simpan/muat ulang katalog) — 37 kasus.
 
 ## Struktur
 

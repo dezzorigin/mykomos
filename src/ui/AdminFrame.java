@@ -5,6 +5,8 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.IOException;
 
 import javax.swing.BorderFactory;
@@ -19,6 +21,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 import model.Admin;
@@ -91,6 +94,8 @@ public class AdminFrame extends JFrame {
 
         JTabbedPane tab = new JTabbedPane();
         tab.setFont(Tema.FONT_BODY_TEBAL);
+        tab.setBackground(Tema.IVORY);
+        tab.setForeground(Tema.PLUM);
         tab.addTab("Barang", panelBarang());
         tab.addTab("Transaksi masuk", panelTransaksi());
         add(tab, BorderLayout.CENTER);
@@ -141,11 +146,20 @@ public class AdminFrame extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setBackground(Tema.IVORY);
         panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
-        tabelBarang.setFont(Tema.FONT_BODY);
-        tabelBarang.setRowHeight(26);
-        tabelBarang.getTableHeader().setFont(Tema.FONT_BODY_TEBAL);
+        JPanel kepala = new JPanel(new BorderLayout(0, 2));
+        kepala.setBackground(Tema.IVORY);
+        kepala.add(Tema.label("Kelola barang", Tema.FONT_JUDUL_KECIL, Tema.PLUM), BorderLayout.NORTH);
+        kepala.add(Tema.label("Tambah, edit, atau hapus produk katalog. Perubahan tersimpan ke file data.",
+                Tema.FONT_BODY, Tema.TEKS_REDUP), BorderLayout.CENTER);
+        panel.add(kepala, BorderLayout.NORTH);
+        Tema.gayaTabel(tabelBarang);
+        tabelBarang.getColumnModel().getColumn(4)
+                .setCellRenderer(Tema.rendererRata(SwingConstants.RIGHT));
+        tabelBarang.getColumnModel().getColumn(5)
+                .setCellRenderer(Tema.rendererRata(SwingConstants.CENTER));
         JScrollPane gulir = new JScrollPane(tabelBarang);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS, 1));
+        gulir.getViewport().setBackground(Tema.KARTU);
         panel.add(gulir, BorderLayout.CENTER);
 
         JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -177,23 +191,44 @@ public class AdminFrame extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setBackground(Tema.IVORY);
         panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
-        tabelTransaksi.setFont(Tema.FONT_BODY);
-        tabelTransaksi.setRowHeight(26);
-        tabelTransaksi.getTableHeader().setFont(Tema.FONT_BODY_TEBAL);
+        JPanel kepala = new JPanel(new BorderLayout(0, 2));
+        kepala.setBackground(Tema.IVORY);
+        kepala.add(Tema.label("Transaksi masuk", Tema.FONT_JUDUL_KECIL, Tema.PLUM), BorderLayout.NORTH);
+        kepala.add(Tema.label("Terima pesanan PENDING untuk mengurangi stok dan menerbitkan invoice. "
+                + "Klik ganda baris untuk melihat invoice-nya.",
+                Tema.FONT_BODY, Tema.TEKS_REDUP), BorderLayout.CENTER);
+        panel.add(kepala, BorderLayout.NORTH);
+        Tema.gayaTabel(tabelTransaksi);
+        tabelTransaksi.getColumnModel().getColumn(3)
+                .setCellRenderer(Tema.rendererRata(SwingConstants.RIGHT));
+        tabelTransaksi.getColumnModel().getColumn(4)
+                .setCellRenderer(Tema.rendererStatus());
+        tabelTransaksi.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    lihatInvoiceTerpilih();
+                }
+            }
+        });
         JScrollPane gulir = new JScrollPane(tabelTransaksi);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS, 1));
+        gulir.getViewport().setBackground(Tema.KARTU);
         panel.add(gulir, BorderLayout.CENTER);
 
         JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         tombol.setBackground(Tema.IVORY);
         JButton tombolTerima = Tema.tombolUtama("Terima transaksi terpilih");
         tombolTerima.addActionListener(e -> terimaTerpilih());
+        JButton tombolInvoice = Tema.tombolSekunder("Lihat invoice");
+        tombolInvoice.addActionListener(e -> lihatInvoiceTerpilih());
         JButton tombolSegarkan = Tema.tombolSekunder("Segarkan");
         tombolSegarkan.addActionListener(e -> {
             segarkanTransaksi();
             segarkanBarang();
         });
         tombol.add(tombolTerima);
+        tombol.add(tombolInvoice);
         tombol.add(tombolSegarkan);
         panel.add(tombol, BorderLayout.SOUTH);
         return panel;
@@ -384,15 +419,42 @@ public class AdminFrame extends JFrame {
         dialog.setVisible(true);
     }
 
-    /** Menerima transaksi terpilih dan menampilkan invoice-nya. */
-    private void terimaTerpilih() {
+    /**
+     * Mengambil transaksi yang dipilih pada tabel transaksi.
+     *
+     * @return transaksi terpilih, atau {@code null} bila tidak ada pilihan
+     */
+    private Transaksi transaksiTerpilih() {
         int baris = tabelTransaksi.getSelectedRow();
         if (baris < 0 || baris >= konteks.getSemuaTransaksi().size()) {
             JOptionPane.showMessageDialog(this, "Pilih transaksi di tabel dulu.",
                     "Transaksi", JOptionPane.INFORMATION_MESSAGE);
+            return null;
+        }
+        return konteks.getSemuaTransaksi().get(baris);
+    }
+
+    /**
+     * Membuka invoice transaksi terpilih dari sisi penjual.
+     *
+     * <p>Transaksi yang sudah diterima menampilkan invoice resminya;
+     * yang masih PENDING menampilkan rincian pesanan berstatus PENDING —
+     * sama persis dengan yang dilihat pembeli di riwayatnya.</p>
+     */
+    private void lihatInvoiceTerpilih() {
+        Transaksi transaksi = transaksiTerpilih();
+        if (transaksi == null) {
             return;
         }
-        Transaksi transaksi = konteks.getSemuaTransaksi().get(baris);
+        new InvoiceDialog(this, transaksi, konteks.invoiceUntuk(transaksi)).setVisible(true);
+    }
+
+    /** Menerima transaksi terpilih dan menampilkan invoice-nya. */
+    private void terimaTerpilih() {
+        Transaksi transaksi = transaksiTerpilih();
+        if (transaksi == null) {
+            return;
+        }
         if (transaksi.isDiterima()) {
             JOptionPane.showMessageDialog(this, "Transaksi ini sudah diterima.",
                     "Transaksi", JOptionPane.INFORMATION_MESSAGE);
@@ -403,7 +465,7 @@ public class AdminFrame extends JFrame {
             simpanKatalogDenganPeringatan();
             segarkanTransaksi();
             segarkanBarang();
-            new InvoiceDialog(this, invoice).setVisible(true);
+            new InvoiceDialog(this, transaksi, invoice).setVisible(true);
         } catch (StokTidakCukupException | IllegalStateException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Stok tidak cukup", JOptionPane.WARNING_MESSAGE);

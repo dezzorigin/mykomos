@@ -8,6 +8,9 @@ package model.exception;
  */
 public class LoginGagalException extends Exception {
 
+    /** Serial version UID untuk serialisasi. */
+    private static final long serialVersionUID = 1L;
+
     /**
      * Membuat exception dengan pesan default.
      */

@@ -9,6 +9,9 @@ package model.exception;
  */
 public class DataTidakDitemukanException extends Exception {
 
+    /** Serial version UID untuk serialisasi. */
+    private static final long serialVersionUID = 1L;
+
     /**
      * Membuat exception dengan pesan default.
      */

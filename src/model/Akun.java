@@ -27,9 +27,36 @@ public abstract class Akun {
      * @throws IllegalArgumentException jika username, password, atau nama kosong
      */
     protected Akun(String username, String password, String nama) {
-        setUsername(username);
-        setPassword(password);
-        setNama(nama);
+        this.username = validasiWajib(username, "Username tidak boleh kosong.").trim();
+        this.password = validasiPassword(password);
+        this.nama = validasiWajib(nama, "Nama tidak boleh kosong.").trim();
+    }
+
+    /**
+     * Memvalidasi nilai string wajib.
+     *
+     * @param value   nilai
+     * @param message pesan error
+     * @return nilai asli jika valid
+     */
+    private static String validasiWajib(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
+    }
+
+    /**
+     * Memvalidasi password.
+     *
+     * @param password password
+     * @return password jika valid
+     */
+    private static String validasiPassword(String password) {
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalArgumentException("Password tidak boleh kosong.");
+        }
+        return password;
     }
 
     /**
@@ -47,11 +74,8 @@ public abstract class Akun {
      * @param username username baru
      * @throws IllegalArgumentException jika username kosong
      */
-    public void setUsername(String username) {
-        if (username == null || username.trim().isEmpty()) {
-            throw new IllegalArgumentException("Username tidak boleh kosong.");
-        }
-        this.username = username.trim();
+    public final void setUsername(String username) {
+        this.username = validasiWajib(username, "Username tidak boleh kosong.").trim();
     }
 
     /**
@@ -60,11 +84,8 @@ public abstract class Akun {
      * @param password password baru
      * @throws IllegalArgumentException jika password kosong
      */
-    public void setPassword(String password) {
-        if (password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Password tidak boleh kosong.");
-        }
-        this.password = password;
+    public final void setPassword(String password) {
+        this.password = validasiPassword(password);
     }
 
     /**
@@ -92,11 +113,8 @@ public abstract class Akun {
      * @param nama nama baru
      * @throws IllegalArgumentException jika nama kosong
      */
-    public void setNama(String nama) {
-        if (nama == null || nama.trim().isEmpty()) {
-            throw new IllegalArgumentException("Nama tidak boleh kosong.");
-        }
-        this.nama = nama.trim();
+    public final void setNama(String nama) {
+        this.nama = validasiWajib(nama, "Nama tidak boleh kosong.").trim();
     }
 
     /**

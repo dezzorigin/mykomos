@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import model.exception.DataTidakDitemukanException;
+import model.exception.LoginGagalException;
 
 /**
  * Pusat akses data aplikasi Mykomos.
@@ -24,11 +25,20 @@ public class DataStore {
     /** Path default file data barang (CSV). */
     public static final String DEFAULT_BARANG_CSV = "data/barang.csv";
 
+    /** Akun admin default. */
+    private final Admin adminDefault;
+
+    /** Daftar akun customer yang tersedia. */
+    private final List<Customer> customers;
+
     /**
-     * Membuat DataStore baru.
+     * Membuat DataStore dengan akun default.
      */
     public DataStore() {
-        // Konstruktor default. Konfigurasi akun/login ditambahkan pada tahap model akun.
+        this.adminDefault = new Admin("admin", "admin123", "Administrator Mykomos");
+        this.customers = new ArrayList<>();
+        this.customers.add(new Customer("customer", "customer123", "Pelanggan Mykomos"));
+        this.customers.add(new Customer("mellani", "mellani123", "Mellani Sofie"));
     }
 
     /**
@@ -111,6 +121,50 @@ public class DataStore {
                 writer.newLine();
             }
         }
+    }
+
+    /**
+     * Mengautentikasi user berdasarkan username dan password.
+     *
+     * @param username username
+     * @param password password
+     * @return akun yang berhasil login (Admin atau Customer)
+     * @throws LoginGagalException jika kredensial tidak valid
+     */
+    public Akun login(String username, String password) throws LoginGagalException {
+        if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
+            throw new LoginGagalException("Username dan password wajib diisi.");
+        }
+
+        if (adminDefault.getUsername().equals(username) && adminDefault.cekPassword(password)) {
+            return adminDefault;
+        }
+
+        for (Customer customer : customers) {
+            if (customer.getUsername().equals(username) && customer.cekPassword(password)) {
+                return customer;
+            }
+        }
+
+        throw new LoginGagalException("Login gagal. Username atau password salah.");
+    }
+
+    /**
+     * Mengembalikan akun admin default.
+     *
+     * @return admin default
+     */
+    public Admin getAdminDefault() {
+        return adminDefault;
+    }
+
+    /**
+     * Mengembalikan daftar customer default.
+     *
+     * @return daftar customer (salinan)
+     */
+    public List<Customer> getCustomers() {
+        return new ArrayList<>(customers);
     }
 
     /**

@@ -1,8 +1,9 @@
 # Mykomos
 
-Toko parfum online berbasis Java GUI (Swing) — proyek UAS Praktikum PBO
-Kelas A, Universitas Syiah Kuala. Presentasi online, tenggat kumpul
-10 Desember 2026 pukul 10.00 WIB.
+# Mykomos
+
+Aplikasi desktop katalog dan transaksi untuk brand parfum racik, dibangun dengan Java GUI (Swing).
+Proyek UAS Praktikum Pemrograman Berorientasi Objek (PBO), Kelas A, Universitas Syiah Kuala.
 
 ![Katalog Mykomos](screenshot-katalog.png)
 

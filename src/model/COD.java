@@ -26,6 +26,7 @@ public class COD extends Pembayaran {
                 : catatan.trim();
     }
 
+    
     /**
      * Mengembalikan nama metode pembayaran.
      *

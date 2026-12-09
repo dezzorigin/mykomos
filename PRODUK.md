@@ -27,6 +27,4 @@
 | 13 | Botol Spray 100ml | botol-spray-100ml | Rp20.000 | 48 |
 | 14 | Pipet + Gelas Ukur Set | pipet-gelas-ukur | Rp25.000 | 24 |
 
-Harga parfum adalah harga jual Mykomos yang ditetapkan tim untuk proyek
-ini. Kalau ada yang mau diubah, ubah di file ini dulu, lalu samakan ke
-data aplikasi dan file.txt.
+Harga parfum pada proyek ini adalah harga jual Mykomos yang ditetapkan oleh tim. Jika ada perubahan harga, perbarui terlebih dahulu di file ini, lalu samakan di data aplikasi (`data/barang.csv`) dan `file.txt`.
